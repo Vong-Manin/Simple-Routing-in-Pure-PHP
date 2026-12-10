@@ -1,7 +1,9 @@
-
 RewriteEngine On
 
 RewriteBase /simple-routing/
+
+# Protect database files from direct web access
+RewriteRule ^database/ - [F,L]
 
 # If the requested file or folder exists, access it directly
 RewriteCond %{REQUEST_FILENAME} !-f
