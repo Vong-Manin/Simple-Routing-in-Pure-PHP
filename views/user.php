@@ -1,7 +1,7 @@
 <?php
 $allUsers = $pdo->query("SELECT * FROM users ORDER BY id ASC")->fetchAll();
-$filter = $_GET['filter'] ?? 'all';
-$search = trim($_GET['search'] ?? '');
+$filter = trim($filter ?? ($_GET['filter'] ?? 'all'));
+$search = trim($search ?? ($_GET['search'] ?? ''));
 
 $adminCount = count(array_filter($allUsers, fn($u) => strcasecmp($u['role'], 'Admin') === 0));
 $memberCount = count($allUsers) - $adminCount;
@@ -14,6 +14,17 @@ $filteredUsers = array_filter($allUsers, function ($u) use ($filter, $search) {
     return $matchesRole && $matchesSearch;
 });
 
+$buildUserFilterUrl = function (string $role, string $q): string {
+    $url = '/simple-routing/views/users';
+    if ($role !== '' && strtolower($role) !== 'all') {
+        $url .= '/' . rawurlencode(strtolower($role));
+    }
+    if ($q !== '') {
+        $url .= '/search/' . encodeSearchSegment($q);
+    }
+    return $url;
+};
+
 include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -23,15 +34,15 @@ include __DIR__ . '/../includes/header.php';
 
     <div class="toolbar">
         <div class="filter-tabs">
-            <a href="/simple-routing/views/users?filter=all<?= $search !== '' ? '&search=' . urlencode($search) : '' ?>"
-               class="<?= $filter === 'all' ? 'active' : '' ?>">All (<?= count($allUsers) ?>)</a>
-            <a href="/simple-routing/views/users?filter=Admin<?= $search !== '' ? '&search=' . urlencode($search) : '' ?>"
+            <a href="<?= htmlspecialchars($buildUserFilterUrl('all', $search)) ?>"
+               class="<?= strcasecmp($filter, 'all') === 0 ? 'active' : '' ?>">All (<?= count($allUsers) ?>)</a>
+            <a href="<?= htmlspecialchars($buildUserFilterUrl('admin', $search)) ?>"
                class="<?= strcasecmp($filter, 'Admin') === 0 ? 'active' : '' ?>">Admins (<?= $adminCount ?>)</a>
-            <a href="/simple-routing/views/users?filter=User<?= $search !== '' ? '&search=' . urlencode($search) : '' ?>"
+            <a href="<?= htmlspecialchars($buildUserFilterUrl('user', $search)) ?>"
                class="<?= strcasecmp($filter, 'User') === 0 ? 'active' : '' ?>">Members (<?= $memberCount ?>)</a>
         </div>
 
-        <form action="/simple-routing/views/users" method="GET" class="search-form">
+        <form action="/simple-routing/views/users/search" method="POST" class="search-form">
             <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
             <div class="search-input-wrap">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -39,7 +50,7 @@ include __DIR__ . '/../includes/header.php';
             </div>
             <button type="submit" class="btn btn-secondary btn-sm">Search</button>
             <?php if ($search !== ''): ?>
-                <a href="/simple-routing/views/users?filter=<?= urlencode($filter) ?>" class="btn btn-secondary btn-sm">Clear</a>
+                <a href="<?= htmlspecialchars($buildUserFilterUrl($filter, '')) ?>" class="btn btn-secondary btn-sm">Clear</a>
             <?php endif; ?>
         </form>
     </div>

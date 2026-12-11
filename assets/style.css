@@ -37,34 +37,6 @@
     --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
 }
 
-[data-theme="dark"] {
-    --bg: #121311;
-    --surface: #1b1c19;
-    --surface-subtle: #252722;
-    --surface-hover: #21231e;
-    --border: #2c2e28;
-    --border-strong: #3e4139;
-    --text: #f5f4f0;
-    --text-muted: #b5b2a8;
-    --text-light: #8a867c;
-
-    --primary: #52a379;
-    --primary-hover: #65b88d;
-    --primary-soft: rgba(82, 163, 121, 0.14);
-    --primary-border: rgba(82, 163, 121, 0.32);
-
-    --success-bg: rgba(16, 185, 129, 0.12);
-    --success-text: #34d399;
-    --success-border: rgba(16, 185, 129, 0.28);
-
-    --danger-bg: rgba(239, 68, 68, 0.12);
-    --danger-text: #f87171;
-    --danger-border: rgba(239, 68, 68, 0.28);
-
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.45);
-}
 
 *, *::before, *::after {
     box-sizing: border-box;
@@ -168,25 +140,6 @@ img {
     font-weight: 600;
 }
 
-.theme-toggle {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.theme-toggle:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
-    background: var(--surface-subtle);
-}
 
 /* Main Container */
 .container {
@@ -590,22 +543,26 @@ h2 {
 
 .search-input-wrap {
     position: relative;
+    display: flex;
+    align-items: center;
 }
 
 .search-input-wrap svg {
     position: absolute;
-    left: 13px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-light);
     pointer-events: none;
 }
 
-.search-form input {
-    width: 240px;
-    padding: 8px 14px 8px 36px;
+.search-form .search-input-wrap input[type="text"] {
+    width: 250px;
+    height: 38px;
+    padding: 8px 16px 8px 40px;
     font-size: 13.5px;
     border-radius: var(--radius-full);
+    background: var(--surface);
 }
 
 /* Badges */

@@ -13,23 +13,5 @@
     </div>
 </footer>
 
-<script>
-    (function() {
-        var btn = document.getElementById('themeToggle');
-        if (btn) {
-            btn.addEventListener('click', function() {
-                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                if (isDark) {
-                    document.documentElement.removeAttribute('data-theme');
-                    try { localStorage.setItem('wayfare-theme', 'light'); } catch (e) {}
-                } else {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                    try { localStorage.setItem('wayfare-theme', 'dark'); } catch (e) {}
-                }
-            });
-        }
-    })();
-</script>
-
 </body>
 </html>

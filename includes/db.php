@@ -212,3 +212,15 @@ function getPostImageUrl(?string $image): ?string
     }
     return '/simple-routing/assets/images/' . ltrim($image, '/');
 }
+
+function encodeSearchSegment(string $query): string
+{
+    $clean = trim(str_replace('/', ' ', $query));
+    $clean = preg_replace('/\s+/', '-', $clean);
+    return rawurlencode($clean);
+}
+
+function decodeSearchSegment(string $segment): string
+{
+    return trim(str_replace('-', ' ', urldecode($segment)));
+}

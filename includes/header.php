@@ -15,15 +15,6 @@ $flash = function_exists('getFlash') ? getFlash() : null;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/simple-routing/assets/style.css?v=<?= $cssVersion ?>">
-    <script>
-        (function() {
-            try {
-                if (localStorage.getItem('wayfare-theme') === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
 </head>
 <body>
 
@@ -45,12 +36,6 @@ $flash = function_exists('getFlash') ? getFlash() : null;
                 <a href="/simple-routing/views/users" class="<?= strpos($currentPath, '/users') !== false ? 'active' : '' ?>">Community</a>
                 <a href="/simple-routing/contact-form" class="<?= strpos($currentPath, '/contact-form') !== false ? 'active' : '' ?>">Contact</a>
             </nav>
-
-            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle light or dark theme">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-                </svg>
-            </button>
         </div>
     </div>
 </header>

@@ -19,7 +19,40 @@ if ($uri === '') {
 
 $method = $_SERVER['REQUEST_METHOD'];
 
-// 2. Handle POST actions with database persistence (PRG pattern)
+// 2. Clean Search Redirects (POST -> Clean GET URL without ?query= strings)
+if ($method === 'POST' && $uri === '/posts/search') {
+    $category = strtolower(trim($_POST['category'] ?? 'all'));
+    $search = trim($_POST['search'] ?? '');
+
+    $target = '/simple-routing/posts';
+    if ($category !== '' && $category !== 'all') {
+        $target .= '/category/' . rawurlencode($category);
+    }
+    if ($search !== '') {
+        $target .= '/search/' . encodeSearchSegment($search);
+    }
+
+    header('Location: ' . $target);
+    exit;
+}
+
+if ($method === 'POST' && $uri === '/views/users/search') {
+    $filter = strtolower(trim($_POST['filter'] ?? 'all'));
+    $search = trim($_POST['search'] ?? '');
+
+    $target = '/simple-routing/views/users';
+    if ($filter !== '' && $filter !== 'all') {
+        $target .= '/' . rawurlencode($filter);
+    }
+    if ($search !== '') {
+        $target .= '/search/' . encodeSearchSegment($search);
+    }
+
+    header('Location: ' . $target);
+    exit;
+}
+
+// 3. Handle POST actions with database persistence (PRG pattern)
 if ($method === 'POST' && $uri === '/posts') {
     $title = trim($_POST['title'] ?? '');
     $category = trim($_POST['category'] ?? 'Lifestyle');
@@ -132,7 +165,7 @@ if ($method === 'POST' && $uri === '/reset-demo') {
     exit;
 }
 
-// 3. Static routes
+// 4. Static routes
 $routes = [
     'GET /' => 'home.php',
     'GET /posts' => 'posts.php',
@@ -148,7 +181,51 @@ if (array_key_exists($routeKey, $routes)) {
     exit;
 }
 
-// 4. Dynamic article route (/posts/{slug})
+// 5. Clean filter & search routes for Posts (/posts/category/{cat}, /posts/search/{q}, /posts/category/{cat}/search/{q})
+if ($method === 'GET') {
+    if (preg_match('#^/posts/category/([^/]+)/search/(.+)$#', $uri, $m)) {
+        $categoryFilter = urldecode($m[1]);
+        $search = decodeSearchSegment($m[2]);
+        require __DIR__ . '/views/posts.php';
+        exit;
+    }
+    if (preg_match('#^/posts/category/([^/]+)$#', $uri, $m)) {
+        $categoryFilter = urldecode($m[1]);
+        $search = '';
+        require __DIR__ . '/views/posts.php';
+        exit;
+    }
+    if (preg_match('#^/posts/search/(.+)$#', $uri, $m)) {
+        $categoryFilter = 'all';
+        $search = decodeSearchSegment($m[1]);
+        require __DIR__ . '/views/posts.php';
+        exit;
+    }
+}
+
+// 6. Clean filter & search routes for Users (/views/users/{role}, /views/users/search/{q}, /views/users/{role}/search/{q})
+if ($method === 'GET') {
+    if (preg_match('#^/views/users/search/(.+)$#', $uri, $m)) {
+        $filter = 'all';
+        $search = decodeSearchSegment($m[1]);
+        require __DIR__ . '/views/user.php';
+        exit;
+    }
+    if (preg_match('#^/views/users/(admin|user)/search/(.+)$#i', $uri, $m)) {
+        $filter = urldecode($m[1]);
+        $search = decodeSearchSegment($m[2]);
+        require __DIR__ . '/views/user.php';
+        exit;
+    }
+    if (preg_match('#^/views/users/(admin|user)$#i', $uri, $m)) {
+        $filter = urldecode($m[1]);
+        $search = '';
+        require __DIR__ . '/views/user.php';
+        exit;
+    }
+}
+
+// 7. Dynamic article route (/posts/{slug})
 if ($method === 'GET' && preg_match('#^/posts/([a-z0-9-]+)$#', $uri, $matches)) {
     $slug = $matches[1];
     $allPosts = $pdo->query("SELECT * FROM posts ORDER BY id ASC")->fetchAll();
@@ -172,7 +249,7 @@ if ($method === 'GET' && preg_match('#^/posts/([a-z0-9-]+)$#', $uri, $matches)) 
     }
 }
 
-// 5. Dynamic member profile route (/users/{id})
+// 8. Dynamic member profile route (/users/{id})
 if ($method === 'GET' && preg_match('#^/users/([0-9]+)$#', $uri, $matches)) {
     $userId = (int) $matches[1];
     $allUsers = $pdo->query("SELECT * FROM users ORDER BY id ASC")->fetchAll();
@@ -196,7 +273,7 @@ if ($method === 'GET' && preg_match('#^/users/([0-9]+)$#', $uri, $matches)) {
     }
 }
 
-// 6. 404 fallback
+// 9. 404 fallback
 http_response_code(404);
 require __DIR__ . '/views/404.php';
 exit;

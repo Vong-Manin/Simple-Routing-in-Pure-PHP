@@ -1,6 +1,6 @@
 <?php
-$search = trim($_GET['search'] ?? '');
-$categoryFilter = trim($_GET['category'] ?? 'all');
+$search = trim($search ?? ($_GET['search'] ?? ''));
+$categoryFilter = trim($categoryFilter ?? ($_GET['category'] ?? 'all'));
 
 $allPosts = $pdo->query("SELECT * FROM posts ORDER BY id DESC")->fetchAll();
 $categories = array_unique(array_map(fn($p) => $p['category'], $allPosts));
@@ -14,6 +14,17 @@ $filteredPosts = array_filter($allPosts, function ($item) use ($search, $categor
     return $matchesCategory && $matchesSearch;
 });
 
+$buildPostFilterUrl = function (string $cat, string $q): string {
+    $url = '/simple-routing/posts';
+    if ($cat !== '' && strtolower($cat) !== 'all') {
+        $url .= '/category/' . rawurlencode(strtolower($cat));
+    }
+    if ($q !== '') {
+        $url .= '/search/' . encodeSearchSegment($q);
+    }
+    return $url;
+};
+
 include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -23,15 +34,15 @@ include __DIR__ . '/../includes/header.php';
 
     <div class="toolbar">
         <div class="filter-tabs">
-            <a href="/simple-routing/posts?category=all<?= $search !== '' ? '&search=' . urlencode($search) : '' ?>"
-               class="<?= $categoryFilter === 'all' ? 'active' : '' ?>">All (<?= count($allPosts) ?>)</a>
+            <a href="<?= htmlspecialchars($buildPostFilterUrl('all', $search)) ?>"
+               class="<?= strcasecmp($categoryFilter, 'all') === 0 ? 'active' : '' ?>">All (<?= count($allPosts) ?>)</a>
             <?php foreach ($categories as $cat): ?>
-                <a href="/simple-routing/posts?category=<?= urlencode($cat) ?><?= $search !== '' ? '&search=' . urlencode($search) : '' ?>"
+                <a href="<?= htmlspecialchars($buildPostFilterUrl($cat, $search)) ?>"
                    class="<?= strcasecmp($categoryFilter, $cat) === 0 ? 'active' : '' ?>"><?= htmlspecialchars($cat) ?></a>
             <?php endforeach; ?>
         </div>
 
-        <form action="/simple-routing/posts" method="GET" class="search-form">
+        <form action="/simple-routing/posts/search" method="POST" class="search-form">
             <input type="hidden" name="category" value="<?= htmlspecialchars($categoryFilter) ?>">
             <div class="search-input-wrap">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -39,7 +50,7 @@ include __DIR__ . '/../includes/header.php';
             </div>
             <button type="submit" class="btn btn-secondary btn-sm">Search</button>
             <?php if ($search !== ''): ?>
-                <a href="/simple-routing/posts?category=<?= urlencode($categoryFilter) ?>" class="btn btn-secondary btn-sm">Clear</a>
+                <a href="<?= htmlspecialchars($buildPostFilterUrl($categoryFilter, '')) ?>" class="btn btn-secondary btn-sm">Clear</a>
             <?php endif; ?>
         </form>
     </div>
